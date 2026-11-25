@@ -158,7 +158,7 @@ Sadece gönderilen alanlar değişir; yanıt güncellenmiş kayıttır (`returnD
 | `src/data/seed-events.js` | Seed için 6 örnek etkinlik (2'si geçmiş tarihli) |
 | `src/seed.js` | `npm run seed`: koleksiyonu siler, örnek etkinlikleri ekler |
 | `requests/kampus-api.json` | Postman collection'ı (v2.1), 19 istek |
-| `requests/run-results.json` | Hocanın collection'ının (`webdersi.vercel.app/test.json`) Postman Runner sonucu |
+| `requests/run-results.json` | Hocanın collection'ının (`webdersi.vercel.app/test.json`) çalıştırma sonucu: 18 istek, 45 test, 0 hata (newman JSON raporu) |
 
 ## Test
 
@@ -170,7 +170,11 @@ Sadece gönderilen alanlar değişir; yanıt güncellenmiş kayıttır (`returnD
 newman run https://webdersi.vercel.app/test.json
 ```
 
-Postman'de: **Import** → `webdersi.vercel.app/test.json` → collection'a sağ tık → **Run collection** → **Run**. Sonuç **Export Results** ile `requests/run-results.json` olarak kaydedildi.
+Postman'de: **Import** → `webdersi.vercel.app/test.json` → collection'a sağ tık → **Run collection** → **Run** (18 istek, 45 test, hepsi yeşil). Aynı çalıştırmanın sonucu `requests/run-results.json` dosyasında:
+
+```bash
+newman run https://webdersi.vercel.app/test.json --reporters cli,json --reporter-json-export requests/run-results.json
+```
 
 **Bu repodaki collection:** `requests/kampus-api.json` dosyasını Postman'de **Import** ile aç ve sırayla çalıştır (ya da **Run**). 2. istek listedeki ilk `_id`'yi `{{eventId}}`, 6. istek yeni kaydın `_id`'sini `{{newId}}` olarak kaydeder; PATCH ve DELETE bu yeni kayıtla çalışır, seed verisi bozulmaz.
 
