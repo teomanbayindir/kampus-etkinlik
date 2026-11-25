@@ -2,12 +2,12 @@
 	"info": {
 		"_postman_id": "8f5d77f0-2d1e-46c5-8c62-ebff62abe2ed",
 		"name": "Kampüs API",
-		"description": "Sprint 8 · MongoDB. Sunucu: http://localhost:3000. Önce npm run seed, sonra npm run dev. 3. istek, 2. istekte listeden alınan _id'yi ({{eventId}}) kullanır: önce 2. isteği gönder.",
+		"description": "Sprint 9 · Tam CRUD. Sunucu: http://localhost:3000. Önce npm run seed, sonra npm run dev. İstekler sırayla çalışır: 2. istek listedeki ilk _id'yi {{eventId}}, 6. istek yeni kaydın _id'sini {{newId}} olarak kaydeder; PATCH ve DELETE bu yeni kayıtla çalışır, seed verisi bozulmaz. Tarihler GG-AA-YYYY.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "1 · GET /health",
+			"name": "01 · GET /health",
 			"event": [
 				{
 					"listen": "test",
@@ -42,7 +42,7 @@
 			"response": []
 		},
 		{
-			"name": "2 · GET /events",
+			"name": "02 · GET /events",
 			"event": [
 				{
 					"listen": "test",
@@ -58,7 +58,9 @@
 							"    pm.expect(list[0]).to.have.property(\"_id\");",
 							"    pm.expect(list[0]).to.have.property(\"createdAt\");",
 							"});",
-							"// 3. istek bu _id ile çalışır",
+							"pm.test(\"Tarihler GG-AA-YYYY\", function () {",
+							"    list.forEach((e) => pm.expect(e.date).to.match(/^\\d{2}-\\d{2}-\\d{4}$/));",
+							"});",
 							"if (list.length > 0) pm.collectionVariables.set(\"eventId\", list[0]._id);"
 						]
 					}
@@ -82,7 +84,7 @@
 			"response": []
 		},
 		{
-			"name": "3 · GET /events/:id (listeden _id)",
+			"name": "03 · GET /events/:id (listeden _id)",
 			"event": [
 				{
 					"listen": "test",
@@ -118,7 +120,7 @@
 			"response": []
 		},
 		{
-			"name": "4 · GET /events/yok (geçersiz id, 404)",
+			"name": "04 · GET /events/yok (geçersiz id, 404)",
 			"event": [
 				{
 					"listen": "test",
@@ -127,6 +129,9 @@
 						"exec": [
 							"pm.test(\"Status code 404\", function () {",
 							"    pm.response.to.have.status(404);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
 							"});"
 						]
 					}
@@ -151,7 +156,7 @@
 			"response": []
 		},
 		{
-			"name": "5 · GET /events/507f1f77bcf86cd799439011 (olmayan _id, 404)",
+			"name": "05 · GET /events/507f1f77bcf86cd799439011 (olmayan _id, 404)",
 			"event": [
 				{
 					"listen": "test",
@@ -160,6 +165,9 @@
 						"exec": [
 							"pm.test(\"Status code 404\", function () {",
 							"    pm.response.to.have.status(404);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
 							"});"
 						]
 					}
@@ -184,7 +192,7 @@
 			"response": []
 		},
 		{
-			"name": "6 · POST /events (tam body)",
+			"name": "06 · POST /events (tam body)",
 			"event": [
 				{
 					"listen": "test",
@@ -194,10 +202,13 @@
 							"pm.test(\"Status code 201\", function () {",
 							"    pm.response.to.have.status(201);",
 							"});",
-							"pm.test(\"Yeni _id ve createdAt döndü\", function () {",
-							"    pm.expect(pm.response.json()).to.have.property(\"_id\");",
-							"    pm.expect(pm.response.json()).to.have.property(\"createdAt\");",
-							"});"
+							"const e = pm.response.json();",
+							"pm.test(\"Yeni _id, createdAt ve GG-AA-YYYY tarih\", function () {",
+							"    pm.expect(e).to.have.property(\"_id\");",
+							"    pm.expect(e).to.have.property(\"createdAt\");",
+							"    pm.expect(e.date).to.eql(\"10-12-2026\");",
+							"});",
+							"pm.collectionVariables.set(\"newId\", e._id);"
 						]
 					}
 				}
@@ -210,15 +221,6 @@
 						"value": "application/json"
 					}
 				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"title\": \"Git ve GitHub Atölyesi\",\n    \"category\": \"Atölye\",\n    \"date\": \"2026-12-10\",\n    \"time\": \"13:00\",\n    \"location\": \"Bilgisayar Laboratuvarı 4\",\n    \"capacity\": 30,\n    \"description\": \"Branch, commit ve pull request akışını örnek bir projede deniyoruz.\"\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
 				"url": {
 					"raw": "http://localhost:3000/events",
 					"protocol": "http",
@@ -229,12 +231,21 @@
 					"path": [
 						"events"
 					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Git ve GitHub Atölyesi\",\n    \"category\": \"Atölye\",\n    \"date\": \"10-12-2026\",\n    \"time\": \"13:00\",\n    \"location\": \"Bilgisayar Laboratuvarı 4\",\n    \"capacity\": 30,\n    \"description\": \"Branch, commit ve pull request akışını örnek bir projede deniyoruz.\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "7 · POST /events (sadece title, 400)",
+			"name": "07 · POST /events (sadece title, 400)",
 			"event": [
 				{
 					"listen": "test",
@@ -243,6 +254,9 @@
 						"exec": [
 							"pm.test(\"Status code 400\", function () {",
 							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
 							"});"
 						]
 					}
@@ -256,15 +270,6 @@
 						"value": "application/json"
 					}
 				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"title\": \"Sadece başlık\"\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
 				"url": {
 					"raw": "http://localhost:3000/events",
 					"protocol": "http",
@@ -274,6 +279,568 @@
 					"port": "3000",
 					"path": [
 						"events"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Sadece başlık\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "08 · POST /events (tarih YYYY-AA-GG, 400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Yanlış Tarihli Etkinlik\",\n    \"category\": \"Seminer\",\n    \"date\": \"2026-12-10\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "09 · PATCH /events/:id (capacity)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"const e = pm.response.json();",
+							"pm.test(\"Sadece capacity değişti\", function () {",
+							"    pm.expect(e.capacity).to.eql(45);",
+							"    pm.expect(e.title).to.eql(\"Git ve GitHub Atölyesi\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"capacity\": 45\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "10 · PATCH /events/:id (tarih)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Tarih 18-12-2026\", function () {",
+							"    pm.expect(pm.response.json().date).to.eql(\"18-12-2026\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"date\": \"18-12-2026\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "11 · PATCH /events/:id (boş body, 400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "12 · PATCH /events/:id (category Parti, 400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"category\": \"Parti\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "13 · PATCH /events/:id (_id değiştirme, 400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"_id\": \"abc\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "14 · PATCH /events/yok (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/events/yok",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"yok"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"capacity\": 1\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "15 · GET /events?search=atölye",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"const list = pm.response.json();",
+							"pm.test(\"Hepsinin başlığında atölye\", function () {",
+							"    pm.expect(list.length).to.be.above(0);",
+							"    list.forEach((e) => pm.expect(e.title.toLocaleLowerCase(\"tr\")).to.include(\"atölye\"));",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/events?search=atölye",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events"
+					],
+					"query": [
+						{
+							"key": "search",
+							"value": "atölye"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "16 · GET /events?search=atölye&category=Atölye",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Hepsi Atölye kategorisinde\", function () {",
+							"    pm.response.json().forEach((e) => pm.expect(e.category).to.eql(\"Atölye\"));",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/events?search=atölye&category=Atölye",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events"
+					],
+					"query": [
+						{
+							"key": "search",
+							"value": "atölye"
+						},
+						{
+							"key": "category",
+							"value": "Atölye"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "17 · GET /events/upcoming",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"const list = pm.response.json();",
+							"const gun = (s) => { const [g, a, y] = s.split(\"-\").map(Number); return Date.UTC(y, a - 1, g); };",
+							"const n = new Date(); const bugun = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());",
+							"pm.test(\"Geçmiş tarihli yok, en yakın önce\", function () {",
+							"    list.forEach((e, i) => {",
+							"        pm.expect(gun(e.date)).to.be.at.least(bugun);",
+							"        if (i > 0) pm.expect(gun(e.date)).to.be.at.least(gun(list[i - 1].date));",
+							"    });",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/events/upcoming",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"upcoming"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "18 · DELETE /events/:id (204)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 204\", function () {",
+							"    pm.response.to.have.status(204);",
+							"});",
+							"pm.test(\"Gövde boş\", function () {",
+							"    pm.expect(pm.response.text()).to.eql(\"\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "19 · DELETE /events/:id (tekrar, 404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status code 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"pm.test(\"Hata mesajı var\", function () {",
+							"    pm.expect(pm.response.json().error.message).to.be.a(\"string\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/events/{{newId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"events",
+						"{{newId}}"
 					]
 				}
 			},
@@ -283,6 +850,10 @@
 	"variable": [
 		{
 			"key": "eventId",
+			"value": ""
+		},
+		{
+			"key": "newId",
 			"value": ""
 		}
 	]
