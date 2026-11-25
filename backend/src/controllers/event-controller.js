@@ -10,11 +10,17 @@ function notFound(res) {
     .json({ error: { message: "Event not found" } });
 }
 
-// GET /events (?category=Atölye isteğe bağlı), tarihe göre sıralı
+// GET /events (?search=atölye & ?category=Atölye isteğe bağlı), tarihe göre sıralı
 export async function getEvents(req, res, next) {
   try {
-    const filter = req.query.category
-      ? { category: req.query.category } : {};
+    const { category, search } = req.query;
+    const filter = {};
+    if (category) filter.category = category;
+    if (search) {
+      // ( * ? gibi işaretler aramayı bozmasın
+      const guvenli = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.title = { $regex: guvenli, $options: "i" };
+    }
     const events = await Event.find(filter).sort({ date: 1 });
     res.json(events);
   } catch (err) {
