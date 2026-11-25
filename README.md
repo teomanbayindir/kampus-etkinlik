@@ -12,6 +12,8 @@ Sprint 7'de repoya ikinci bir uygulama eklendi: `backend/` klasöründe Node + E
 
 Sprint 8'de API'nin verisi bellekteki diziden MongoDB'ye (Atlas) taşındı: Mongoose şeması ve modeli, `npm run seed` ile örnek veri, sunucu yeniden başlayınca da duran kayıtlar. Adresler ve status kodları aynı kaldı; frontend bu sprintte de değişmedi.
 
+Sprint 9'da API tam CRUD oldu: `PATCH /events/:id` (sadece gönderilen alanlar), `DELETE /events/:id` (204), `?search=` ve `?category=` ile arama ve filtre, `GET /events/upcoming` ile yaklaşan etkinlikler. Tarihler API'de `GG-AA-YYYY` biçiminde, veritabanında gerçek `Date`. Frontend bu sprintte de değişmedi.
+
 | Klasör | Uygulama | Adres |
 | --- | --- | --- |
 | `frontend/` | React + Vite | http://localhost:5173 |
