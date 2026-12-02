@@ -1,7 +1,10 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { User } from "../models/user-model.js";
 
 const MIN_PAROLA = 6;
+// Kullanıcı yok ve parola yanlış aynı mesajı alır: kimin kayıtlı olduğu sızmasın
+const GIRIS_HATASI = "Invalid email or password";
 
 function hata(res, status, message) {
   return res.status(status).json({ error: { message } });
@@ -34,6 +37,34 @@ export async function register(req, res, next) {
   } catch (err) {
     if (err.code === 11000) return hata(res, 409, "Email is already registered");
     if (err.name === "ValidationError") return hata(res, 400, err.message);
+    next(err);
+  }
+}
+
+// POST /auth/login: doğru parolaya 200 { token, user }, aksi halde 401
+export async function login(req, res, next) {
+  try {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string") {
+      return hata(res, 401, GIRIS_HATASI);
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user) return hata(res, 401, GIRIS_HATASI);
+
+    // Hash'ler salt yüzünden hep farklı: === değil compare
+    const dogru = await bcrypt.compare(password, user.passwordHash);
+    if (!dogru) return hata(res, 401, GIRIS_HATASI);
+
+    // Payload'a sadece kullanıcının _id'si (sub); parola asla
+    const token = jwt.sign(
+      { sub: user._id.toString() },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "1h" },
+    );
+
+    res.json({ token, user });
+  } catch (err) {
     next(err);
   }
 }
