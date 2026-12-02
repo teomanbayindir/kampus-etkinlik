@@ -2,8 +2,8 @@ import mongoose from "mongoose";
 import { Event } from "../models/event-model.js";
 import { todayStart } from "../utils/date.js";
 
-// Değiştirilemeyen alanlar: MongoDB ve timestamps yönetir
-const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
+// Değiştirilemeyen alanlar: MongoDB, timestamps ve sahiplik (owner) yönetir
+const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v", "owner"];
 
 // Aynı 404 tek yerde
 function notFound(res) {
@@ -54,9 +54,10 @@ export async function getEventById(req, res, next) {
 }
 
 // POST /events: doğrulamayı schema yapar, hatası 400'e çevrilir
+// owner body'den değil token'dan gelir; önce body sonra owner: body'deki sahte owner ezilir
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    const event = await Event.create({ ...req.body, owner: req.user.id });
     res.status(201).json(event);
   } catch (err) {
     if (err.name === "ValidationError" || err.name === "CastError") {
