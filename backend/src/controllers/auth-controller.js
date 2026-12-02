@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import { User } from "../models/user-model.js";
 
 const MIN_PAROLA = 6;
@@ -64,6 +65,19 @@ export async function login(req, res, next) {
     );
 
     res.json({ token, user });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /auth/me: token sahibini döndürür (auth middleware'inden sonra çalışır)
+export async function me(req, res, next) {
+  try {
+    const user = mongoose.isValidObjectId(req.user.id)
+      ? await User.findById(req.user.id) : null;
+    // Token geçerli ama kullanıcı silinmiş olabilir
+    if (!user) return hata(res, 401, "User no longer exists");
+    res.json(user);
   } catch (err) {
     next(err);
   }
