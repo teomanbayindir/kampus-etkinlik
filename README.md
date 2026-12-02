@@ -14,6 +14,8 @@ Sprint 8'de API'nin verisi bellekteki diziden MongoDB'ye (Atlas) taşındı: Mon
 
 Sprint 9'da API tam CRUD oldu: `PATCH /events/:id` (sadece gönderilen alanlar), `DELETE /events/:id` (204), `?search=` ve `?category=` ile arama ve filtre, `GET /events/upcoming` ile yaklaşan etkinlikler. Tarihler API'de `GG-AA-YYYY` biçiminde, veritabanında gerçek `Date`. Frontend bu sprintte de değişmedi.
 
+Sprint 10'da kimlik ve yetki eklendi: `POST /auth/register` (parola bcrypt hash olarak saklanır), `POST /auth/login` (JWT token), `GET /auth/me`. Etkinlik oluşturma, güncelleme ve silme artık `Authorization: Bearer <token>` istiyor; her etkinliğin bir sahibi (`owner`) var ve onu yalnızca sahibi değiştirebilir (başkası 403 alır). GET istekleri token istemeden çalışmaya devam ediyor. Backend `.env`'inde artık `JWT_SECRET` ve `JWT_EXPIRES_IN` de gerekli. Frontend bu sprintte de değişmedi.
+
 | Klasör | Uygulama | Adres |
 | --- | --- | --- |
 | `frontend/` | React + Vite | http://localhost:5173 |
@@ -36,7 +38,7 @@ npm run build
 npm run preview
 ```
 
-Backend (önce `.env.example`'ı `.env` olarak kopyalayıp `MONGODB_URI`'yi doldur):
+Backend (önce `.env.example`'ı `.env` olarak kopyalayıp `MONGODB_URI` ve `JWT_SECRET`'ı doldur):
 
 ```bash
 cd backend
