@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -8,8 +9,12 @@ function Navigation() {
   const navigate = useNavigate();
 
   function handleLogout() {
-    logout(); // token silinir, ad kaybolur
-    navigate("/");
+    // Çıkış ve ana sayfaya geçiş aynı anda çizilsin: yoksa korumalı sayfa (Yönetim)
+    // kullanıcının gittiğini önce görür ve giriş sayfasına atar
+    startTransition(() => {
+      logout(); // token silinir, ad kaybolur
+      navigate("/");
+    });
   }
 
   return (
