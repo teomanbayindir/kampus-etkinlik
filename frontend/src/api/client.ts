@@ -24,6 +24,11 @@ api.interceptors.response.use((response) => {
   return response;
 });
 
+// Hatanın HTTP durum kodu (yanıt yoksa undefined): sayfalar Axios'u bilmeden kullanır
+export function getErrorStatus(err: unknown): number | undefined {
+  return axios.isAxiosError(err) ? err.response?.status : undefined;
+}
+
 // Yakalanan hatayı kullanıcıya gösterilecek tek cümleye çevirir
 export function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {

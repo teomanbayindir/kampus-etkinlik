@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import { register } from "../api/auth-service";
-import { getErrorMessage } from "../api/client";
+import { getErrorMessage, getErrorStatus } from "../api/client";
 
 interface RegisterErrors {
   name?: string;
@@ -44,7 +43,7 @@ function RegisterPage() {
       await login(email, password);
       navigate("/admin");
     } catch (err) {
-      setServerError(axios.isAxiosError(err) && err.response?.status === 409
+      setServerError(getErrorStatus(err) === 409
         ? "Bu e-posta zaten kayıtlı."
         : getErrorMessage(err));
       setSubmitting(false);

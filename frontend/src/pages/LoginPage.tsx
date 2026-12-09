@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { useAuth } from "../context/AuthContext";
-import { getErrorMessage } from "../api/client";
+import { getErrorMessage, getErrorStatus } from "../api/client";
 
 interface LoginErrors {
   email?: string;
@@ -37,7 +36,7 @@ function LoginPage() {
       navigate("/admin");
     } catch (err) {
       // Hangisinin yanlış olduğu söylenmez; form temizlenmez
-      setServerError(axios.isAxiosError(err) && err.response?.status === 401
+      setServerError(getErrorStatus(err) === 401
         ? "E-posta ya da şifre hatalı."
         : getErrorMessage(err));
       setSubmitting(false);

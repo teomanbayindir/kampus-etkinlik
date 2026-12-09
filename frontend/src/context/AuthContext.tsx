@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import axios from "axios";
 import type { User } from "../types/user";
 import * as authService from "../api/auth-service";
-import { TOKEN_KEY } from "../api/client";
+import { TOKEN_KEY, getErrorStatus } from "../api/client";
 
 interface AuthContextValue {
   user: User | null; // giriş yapan kullanıcı ya da null
@@ -25,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(setUser)
       .catch((err) => {
         // 401: token'ın süresi dolmuş ya da geçersiz → sil
-        if (axios.isAxiosError(err) && err.response?.status === 401) {
+        if (getErrorStatus(err) === 401) {
           localStorage.removeItem(TOKEN_KEY);
         }
       })
