@@ -23,8 +23,10 @@ function AddEventPage() {
       <EventForm
         initialData={emptyForm}
         submitText="Kaydet"
-        onSubmit={(data) => {
-          addEvent(data);
+        onSubmit={async (data) => {
+          // Önce API (backend'in yanıtı listeye eklenir), başarılıysa yönetim sayfası.
+          // Hata olursa form yakalar ve mesajı gösterir; kullanıcı sayfada kalır
+          await addEvent(data);
           navigate("/admin");
         }}
       />

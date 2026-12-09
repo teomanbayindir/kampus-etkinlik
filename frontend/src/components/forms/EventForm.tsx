@@ -1,33 +1,53 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import type { Category, EventFormData, EventFormErrors } from "../../types/campus-event";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CATEGORIES, type EventFormData, type EventFormErrors } from "../../types/campus-event";
 import { validateEvent } from "../../utils/validate-event";
+import { getErrorMessage } from "../../api/client";
 
-const categories: Category[] = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
+const categories = CATEGORIES;
 
 interface EventFormProps {
   initialData: EventFormData;
   submitText: string;
-  onSubmit: (data: EventFormData) => void;
+  onSubmit: (data: EventFormData) => Promise<unknown>;
 }
 
-// Form kaydetmeyi bilmez; geçerli veriyi sayfaya verir
+// Form kaydetmeyi bilmez; geçerli veriyi sayfaya verir ve cevabı bekler.
+// Hata olursa (400, 401, 403...) mesajı formun üstünde gösterir, yazılanlar silinmez
 function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  // Çift tıklamada ikinci gönderimi, düğme kilitlenmeden önce bile durdurur
+  const gonderiliyor = useRef(false);
 
   // Tek fonksiyon bütün alanlara yeter: name'e bakar
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setData({ ...data, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (gonderiliyor.current) return;
     const found = validateEvent(data);
     setErrors(found);
-    if (Object.keys(found).length === 0) onSubmit(data);
+    if (Object.keys(found).length > 0) return;
+
+    gonderiliyor.current = true;
+    setSubmitting(true);
+    setServerError("");
+    try {
+      await onSubmit(data); // başarılıysa sayfa yönetime geçer
+    } catch (err) {
+      setServerError(getErrorMessage(err));
+      gonderiliyor.current = false; // hata olursa düğme yeniden açılır
+      setSubmitting(false);
+    }
   }
 
   return (
+    <>
+    {serverError && <p className="hata-kutusu" role="alert">{serverError}</p>}
     <form className="form" noValidate onSubmit={handleSubmit}>
       <label htmlFor="title">Etkinlik Adı</label>
       <input type="text" id="title" name="title" maxLength={80} placeholder="Örn. Kariyer Günleri 2026"
@@ -69,8 +89,12 @@ function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
         value={data.description} onChange={handleChange} aria-invalid={errors.description ? true : undefined} />
       <span className="hata-metni">{errors.description}</span>
 
-      <button type="submit">{submitText}</button>
+      {/* İstek sürerken kilitli: çift tıklama iki kayıt oluşturmaz */}
+      <button type="submit" disabled={submitting}>
+        {submitting ? "Gönderiliyor…" : submitText}
+      </button>
     </form>
+    </>
   );
 }
 
