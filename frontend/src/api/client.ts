@@ -15,6 +15,15 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// API yerine bir HTML sayfası dönerse (adres yanlış ya da API yok) bunu "ulaşılamadı" say:
+// liste yerine sayfa metni gelip ekran bembeyaz kalmasın
+api.interceptors.response.use((response) => {
+  if (typeof response.data === "string" && response.data.trimStart().startsWith("<")) {
+    return Promise.reject(new axios.AxiosError("API yanıtı alınamadı", "ERR_BAD_RESPONSE", response.config, response.request));
+  }
+  return response;
+});
+
 // Yakalanan hatayı kullanıcıya gösterilecek tek cümleye çevirir
 export function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {

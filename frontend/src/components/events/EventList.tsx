@@ -13,7 +13,7 @@ function EventList({ events, emptyText }: EventListProps) {
   return (
     <div className="etkinlik-listesi kartlar">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard key={event._id} event={event} />
       ))}
     </div>
   );

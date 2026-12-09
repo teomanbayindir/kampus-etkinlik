@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
-import { formatDate } from "../../utils/format-date";
+import { apiDateToInput, formatDate } from "../../utils/format-date";
 
 interface EventDetailProps {
   event: CampusEvent;
+  canEdit?: boolean; // "Bu etkinliği güncelle" yalnızca sahibine
 }
 
-// Sadece çizer: useParams yok, useEvents yok
-function EventDetail({ event }: EventDetailProps) {
+// Sadece çizer: veriyi bilmez, sayfa verir
+function EventDetail({ event, canEdit = false }: EventDetailProps) {
   return (
     <article className="detay">
       <div className="detay-icerik">
@@ -23,7 +24,9 @@ function EventDetail({ event }: EventDetailProps) {
 
         <p className="butonlar">
           <Link className="buton" to="/events">← Listeye dön</Link>
-          <Link className="buton" to={`/admin/${event.id}/edit`}>Bu etkinliği güncelle</Link>
+          {canEdit && (
+            <Link className="buton" to={`/admin/${event._id}/edit`}>Bu etkinliği güncelle</Link>
+          )}
         </p>
       </div>
 
@@ -31,7 +34,7 @@ function EventDetail({ event }: EventDetailProps) {
         <h2>Etkinlik Künyesi</h2>
         <dl>
           <dt>Tarih</dt>
-          <dd><time dateTime={`${event.date}T${event.time}`}>{formatDate(event.date)}, {event.time}</time></dd>
+          <dd><time dateTime={`${apiDateToInput(event.date)}T${event.time}`}>{formatDate(event.date)}, {event.time}</time></dd>
           <dt>Yer</dt>
           <dd>{event.location}</dd>
           <dt>Kategori</dt>

@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
-import { findEventById } from "../utils/filter-events";
+import { apiDateToInput } from "../utils/format-date";
 import EventForm from "../components/forms/EventForm";
 import NotFoundPage from "./NotFoundPage";
 
@@ -8,20 +8,20 @@ function EditEventPage() {
   const { id } = useParams();
   const { events, updateEvent } = useEvents();
   const navigate = useNavigate();
-  const event = findEventById(events, id ?? "");
+  const event = events.find((e) => e._id === id);
 
   if (!event) return <NotFoundPage />;
 
   return (
     <>
       <h2 className="bolum-baslik">Etkinlik Güncelle</h2>
-      {/* Etkinlikte kontenjan sayı, formda metin */}
+      {/* Etkinlikte kontenjan sayı, formda metin; tarih kutusu YYYY-AA-GG ister */}
       <EventForm
-        key={event.id}
-        initialData={{ ...event, capacity: String(event.capacity) }}
+        key={event._id}
+        initialData={{ ...event, capacity: String(event.capacity), date: apiDateToInput(event.date) }}
         submitText="Güncelle"
-        onSubmit={(data) => {
-          updateEvent(event.id, data);
+        onSubmit={async (data) => {
+          await updateEvent(event._id, data);
           navigate("/admin");
         }}
       />
