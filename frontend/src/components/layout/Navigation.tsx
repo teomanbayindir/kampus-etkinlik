@@ -1,20 +1,33 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-const menu = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/events", label: "Etkinlikler" },
-  { to: "/admin", label: "Yönetim" },
-  { to: "/login", label: "Giriş" },
-];
-
-// NavLink açık sayfaya kendisi aria-current="page" ekler
+// NavLink açık sayfaya kendisi aria-current="page" ekler.
+// Menü oturuma göre değişir: girişsiz → Giriş, Kayıt; girişli → Yönetim, ad, Çıkış
 function Navigation() {
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout(); // token silinir, ad kaybolur
+    navigate("/");
+  }
+
   return (
     <nav className="menu">
-      {menu.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === "/"}>
-          {item.label}
-        </NavLink>
+      <NavLink to="/" end>Ana Sayfa</NavLink>
+      <NavLink to="/events">Etkinlikler</NavLink>
+      {/* Token kontrolü bitmeden giriş bağlantılarını gösterme (yenilemede yanıp sönmesin) */}
+      {!loading && (user ? (
+        <>
+          <NavLink to="/admin">Yönetim</NavLink>
+          <span className="menu-kullanici">{user.name}</span>
+          <button type="button" className="menu-cikis" onClick={handleLogout}>Çıkış</button>
+        </>
+      ) : (
+        <>
+          <NavLink to="/login">Giriş</NavLink>
+          <NavLink to="/register">Kayıt</NavLink>
+        </>
       ))}
     </nav>
   );

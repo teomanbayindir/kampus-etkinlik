@@ -71,6 +71,23 @@ nav.menu a[aria-current="page"] {
   color: var(--renk-ana);
   font-weight: bold;
 }
+/* Oturum: kullanıcının adı ve Çıkış düğmesi (aynı renk bantta) */
+nav.menu { align-items: center; }
+nav.menu .menu-kullanici {
+  color: #fff;
+  font-weight: bold;
+  padding: 0.25rem 0.5rem;
+}
+nav.menu .menu-cikis {
+  margin: 0;
+  min-height: 0;
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  border: 1px solid #fff;
+  color: #fff;
+  font-weight: normal;
+}
+nav.menu .menu-cikis:hover { background: #fff; color: var(--renk-ana); }
 
 main {
   max-width: var(--genislik);
