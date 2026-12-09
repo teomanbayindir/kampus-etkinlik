@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import type { CampusEvent } from "../types/campus-event";
 import { getEventById } from "../api/event-service";
 import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import EventDetail from "../components/events/EventDetail";
 import { ErrorMessage, Loading } from "../components/common/LoadStatus";
 
@@ -10,6 +11,7 @@ import { ErrorMessage, Loading } from "../components/common/LoadStatus";
 // (adres doğrudan açılsa ya da sayfa yenilense de çalışır)
 function EventDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [event, setEvent] = useState<CampusEvent | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,7 +39,8 @@ function EventDetailPage() {
   return (
     <>
       <h2 className="bolum-baslik">{event.title}</h2>
-      <EventDetail event={event} />
+      {/* "Bu etkinliği güncelle" yalnızca giriş yapan kullanıcı sahibiyse */}
+      <EventDetail event={event} canEdit={user?._id === event.owner} />
     </>
   );
 }
