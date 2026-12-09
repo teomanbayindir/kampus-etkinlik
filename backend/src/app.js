@@ -5,7 +5,8 @@ import authRoutes from "./routes/auth-routes.js";
 
 const app = express();
 
-app.use(cors());
+// Yalnızca kendi frontend adresimize izin ver (CORS_ORIGIN); tanımlı değilse hiçbir siteye izin verme
+app.use(cors({ origin: process.env.CORS_ORIGIN || false }));
 app.use(express.json()); // body → req.body
 
 // Sunucu ayakta mı?
