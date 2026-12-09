@@ -6,6 +6,7 @@ Node + Express + MongoDB (Mongoose) ile yazılmış REST API. Etkinlikleri JSON 
 - **Sprint 8:** Veri MongoDB'de (Atlas); sunucu kapanıp açılınca da kayıtlar yerinde.
 - **Sprint 9:** Tam CRUD: PATCH, DELETE, arama, kategori filtresi, yaklaşan etkinlikler. Tarihler API'de `GG-AA-YYYY`.
 - **Sprint 10:** Kayıt, giriş ve JWT. Parolalar bcrypt hash olarak saklanır; etkinlik yazma işlemleri token ister ve etkinliği yalnızca sahibi (`owner`) değiştirebilir. Okuma (GET) herkese açık.
+- **Sprint 11:** Frontend bu API'ye bağlandı (Axios). Tek backend değişikliği: CORS artık yalnızca `CORS_ORIGIN` adresine izin veriyor.
 
 ## Çalıştırma
 
@@ -39,6 +40,7 @@ API: http://localhost:3000
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/kampus` | MongoDB bağlantı adresi. Atlas için Atlas › Connect › Drivers'tan alınan adres, sonuna `/kampus` eklenerek. Tanımlı değilse sunucu başlamaz. |
 | `JWT_SECRET` | `buraya-uzun-rastgele-bir-deger-yazin` | Token'ları imzalayan gizli anahtar. Uzun ve rastgele olmalı. **Tanımlı değilse sunucu başlamaz**; kodda yedek değer yoktur. |
 | `JWT_EXPIRES_IN` | `1h` | Token'ın geçerlilik süresi. Süresi dolan token'la istek 401 alır. |
+| `CORS_ORIGIN` | `http://localhost:5173` | İzin verilen tek frontend adresi (protokol + alan adı + port; sonunda `/` yok). Tarayıcı yalnızca bu adresten gelen isteklerin yanıtını okuyabilir; tanımlı değilse hiçbir siteye izin verilmez. |
 
 Rastgele bir `JWT_SECRET` üretmek için:
 
@@ -141,7 +143,7 @@ Bütün hatalar aynı biçimde döner:
 | Dosya | İşi |
 | --- | --- |
 | `src/server.js` | `.env`'i okur; `JWT_SECRET` yoksa durur; önce veritabanına bağlanır, sonra portu dinler |
-| `src/app.js` | Express uygulaması, middleware, `/auth` ve `/events` route'ları, 404 ve hata yakalayıcı |
+| `src/app.js` | Express uygulaması, CORS (yalnızca `CORS_ORIGIN`), middleware, `/auth` ve `/events` route'ları, 404 ve hata yakalayıcı |
 | `src/config/database.js` | MongoDB bağlantısı (`MONGODB_URI`) |
 | `src/middleware/auth.js` | `Authorization: Bearer` token'ını doğrular, `req.user`'ı doldurur; aksi halde 401 |
 | `src/models/user-model.js` | User şeması; `toJSON` `passwordHash`'i gizler |
